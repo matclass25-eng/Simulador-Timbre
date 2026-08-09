@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Timbre - El Reino de las Ondas</title>
+    <style>
+        body {
+            background-color: #e0e0e0;
+            font-family: 'Comic Sans MS', 'Arial Black', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .console-body {
+            position: relative;
+            background-color: #7ab8b5;
+            width: 860px;
+            height: 540px;
+            border-radius: 22px;
+            border: 5px solid #3c5a58;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3), inset 0 0 15px rgba(255,255,255,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 15px;
+        }
+
+        .top-character-wrapper {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-decor-frame {
+            background: linear-gradient(90deg, #ffb7b2, #ffd1dc, #b5ead7, #c7ceea);
+            border: 3px solid #3c5a58;
+            border-radius: 16px 16px 0 0;
+            padding: 2px 18px;
+            font-size: 8.5px;
+            color: #3c5a58;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+        }
+
+        .top-character {
+            width: 60px;
+            height: 28px;
+            background-color: #f0f7f4;
+            border: 4px solid #3c5a58;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #3c5a58;
+        }
+
+        /* Pantalla de Visualización de Onda y Comparación de Timbre */
+        .screen-container {
+            width: 800px;
+            height: 220px;
+            background-color: #d2e3d3;
+            border: 4px solid #3c5a58;
+            border-radius: 10px;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.2);
+            position: absolute;
+            top: 25px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 160px;
+        }
+
+        . timbre-info-bar {
+            background-color: #1a2928;
+            color: #a7ffeb;
+            font-family: monospace;
+            font-size: 11px;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #3c5a58;
+            height: 40px;
+            box-sizing: border-box;
+        }
+
+        . timbre-info-bar span {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        /* Controles Inferiores */
+        .bottom-controls-group {
+            position: absolute;
+            bottom: 12px;
+            width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .instruments-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+
+        .inst-btn {
+            background-color: #4a7573;
+            border: 2px solid #3c5a58;
+            border-radius: 8px;
+            padding: 8px;
+            color: white;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #2b4240;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            transition: transform 0.1s, background-color 0.1s;
+        }
+
+        .inst-btn:active, .inst-btn.active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #2b4240;
+            background-color: #66bb6a;
+        }
+
+        .inst-icon {
+            font-size: 16px;
+        }
+
+        /* Teclado para Tocar la Nota (Ej. La 440 Hz) */
+        .piano-control-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2b4240;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid #3c5a58;
+            box-sizing: border-box;
+        }
+
+        .note-trigger-btn {
+            background-color: #ffeb3b;
+            border: 2px solid #3c5a58;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: bold;
+            color: #3c5a58;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #3c5a58;
+        }
+
+        .note-trigger-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+            background-color: #ffd1dc;
+        }
+
+        .note-info-text {
+            color: #a7ffeb;
+            font-size: 11px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="console-body">
+        <div class="top-character-wrapper">
+            <div class="top-decor-frame">
+                <span>🎷 LABORATORIO DE TIMBRE MUSICAL 🎻</span>
+            </div>
+            <div class="top-character">(◕‿◕)</div>
+        </div>
+
+        <!-- Pantalla de Onda y Análisis de Timbre -->
+        <div class="screen-container">
+            <canvas id="waveCanvas" width="800" height="160"></canvas>
+            <div class="timbre-info-bar">
+                <div>Instrumento: <span id="currentInstName">Flauta Dulce (Senoidal)</span></div>
+                <div>Forma de Onda / Armónicos: <span id="currentHarmonics">Tono puro sin armónicos</span></div>
+            </div>
+        </div>
+
+        <!-- Controles: Selección de Instrumentos y Reproducción de Nota -->
+        <div class="bottom-controls-group">
+            <div class="instruments-panel">
+                <button class="inst-btn active" onclick="setInstrument('flute', this)">
+                    <span class="inst-icon">🪈</span>
+                    <span>Flauta Dulce</span>
+                </button>
+                <button class="inst-btn" onclick="setInstrument('clarinet', this)">
+                    <span class="inst-icon">🎷</span>
+                    <span>Clarinete</span>
+                </button>
+                <button class="inst-btn" onclick="setInstrument('violin', this)">
+                    <span class="inst-icon">🎻</span>
+                    <span>Violín</span>
+                </button>
+                <button class="inst-btn" onclick="setInstrument('brass', this)">
+                    <span class="inst-icon">🎺</span>
+                    <span>Trompeta / Bronce</span>
+                </button>
+            </div>
+
+            <div class="piano-control-bar">
+                <span class="note-info-text">Nota Base: <b>La (440 Hz)</b> — Misma altura, diferente timbre.</span>
+                <button class="note-trigger-btn" onmousedown="playNote()" ontouchstart="playNote()">🎵 Tocar Nota (La 440)</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let currentType = 'sine';
+        let currentName = 'Flauta Dulce (Senoidal)';
+        let currentDesc = 'Tono puro sin armónicos';
+        let isPlaying = false;
+
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function setInstrument(type, btnElement) {
+            document.querySelectorAll('.inst-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            if (type === 'flute') {
+                currentType = 'sine';
+                currentName = 'Flauta Dulce';
+                currentDesc = 'Onda senoidal pura (sin armónicos adicionales)';
+            } else if (type === 'clarinet') {
+                currentType = 'triangle';
+                currentName = 'Clarinete';
+                currentDesc = 'Onda triangular (armónicos impares suaves)';
+            } else if (type === 'violin') {
+                currentType = 'sawtooth';
+                currentName = 'Violín';
+                currentDesc = 'Onda de sierra (todos los armónicos, sonido brillante)';
+            } else if (type === 'brass') {
+                currentType = 'square';
+                currentName = 'Trompeta / Bronce';
+                currentDesc = 'Onda cuadrada (armónicos impares intensos y metálicos)';
+            }
+
+            document.getElementById('currentInstName').textContent = currentName;
+            document.getElementById('currentHarmonics').textContent = currentDesc;
+        }
+
+        function playNote() {
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+
+            osc.type = currentType;
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime); // La 440 Hz
+
+            // Envolvente de sonido natural (ataque y decaimiento)
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.2);
+        }
+
+        // Animación visual de la onda correspondiente al timbre seleccionado
+        function drawWaveform() {
+            requestAnimationFrame(drawWaveform);
+
+            const width = canvas.width;
+            const height = canvas.height;
+
+            ctx.fillStyle = '#d2e3d3';
+            ctx.fillRect(0, 0, width, height);
+
+            // Cuadrícula de referencia
+            ctx.strokeStyle = '#c2d5c3';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < width; x += 40) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+            }
+            for (let y = 0; y < height; y += 40) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+            }
+            ctx.stroke();
+
+            // Dibujar la onda según el tipo de instrumento seleccionado
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#2b4240';
+            ctx.beginPath();
+
+            const cycles = 3;
+            const pixelsPerCycle = width / cycles;
+
+            for (let i = 0; i < width; i++) {
+                const nx = i / pixelsPerCycle;
+                let y = height / 2;
+
+                if (currentType === 'sine') {
+                    // Flauta (Senoidal pura)
+                    y += Math.sin(nx * Math.PI * 2) * 50;
+                } else if (currentType === 'triangle') {
+                    // Clarinete (Triangular)
+                    y += (Math.abs((nx * 2) % 2 - 1) - 0.5) * 100;
+                } else if (currentType === 'sawtooth') {
+                    // Violín (Sierra - suma de armónicos)
+                    let val = 0;
+                    for (let n = 1; n <= 6; n++) {
+                        val += (Math.sin(nx * Math.PI * 2 * n) / n);
+                    }
+                    y += val * 35;
+                } else if (currentType === 'square') {
+                    // Trompeta (Cuadrada)
+                    let val = 0;
+                    for (let n = 1; n <= 5; n += 2) {
+                        val += (Math.sin(nx * Math.PI * 2 * n) / n);
+                    }
+                    y += val * 45;
+                }
+
+                if (i === 0) {
+                    ctx.moveTo(i, y);
+                } else {
+                    ctx.lineTo(i, y);
+                }
+            }
+            ctx.stroke();
+        }
+
+        drawWaveform();
+    </script>
+</body>
+</html>
